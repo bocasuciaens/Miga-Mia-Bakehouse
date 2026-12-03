@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, MessageCircle, Printer, X } from 'lucide-react';
+import { CheckCircle2, Printer, X } from 'lucide-react';
 import type { PendingOrder } from '../data/products';
 import {
   FINAL_TICKET_DISCLAIMER,
@@ -10,7 +10,7 @@ import {
   formatDeliveryDayLabel,
   formatMXN,
 } from '../utils/orderHelpers';
-import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../config/store';
+import { WHATSAPP_DISPLAY } from '../config/store';
 
 interface PaymentSuccessModalProps {
   order: PendingOrder | null;
@@ -23,7 +23,6 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
   autoNotifyStatus = 'sent',
   onClose,
 }) => {
-  const supportWhatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`;
 
   const depositAmount = order
     ? order.depositAmount ?? Math.round((order.total / 2) * 100) / 100
@@ -122,7 +121,7 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
             ) : autoNotifyStatus === 'error' ? (
               <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900">
                 <span>
-                  Comanda generada · Contáctanos por WhatsApp si tienes dudas
+                  Comanda generada · Conserva tu comprobante descargable
                 </span>
               </div>
             ) : (
@@ -261,8 +260,8 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
             </div>
           )}
 
-          {/* Botones de acción dentro del modal (ocultos al imprimir) */}
-          <div className="no-print mt-5 flex flex-col gap-2.5 print:hidden">
+          {/* Botón de acción dentro del modal (oculto al imprimir) */}
+          <div className="no-print mt-5 print:hidden">
             <button
               type="button"
               onClick={handlePrintComanda}
@@ -271,16 +270,6 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
               <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Descargar / Imprimir Comanda</span>
             </button>
-
-            <a
-              href={supportWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0A383E] bg-[#F2E6D8]/70 px-5 py-2.5 text-xs font-semibold text-[#0A383E] transition-colors hover:bg-[#0A383E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A383E] sm:text-sm"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Contactar por WhatsApp</span>
-            </a>
           </div>
         </div>
       </div>

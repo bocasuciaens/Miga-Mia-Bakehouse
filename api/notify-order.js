@@ -3,10 +3,6 @@ function sanitizeText(value, maxLength = 200) {
   return value.replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLength);
 }
 
-function escapeTelegramMarkdown(value) {
-  return String(value).replace(/([_*`\[])/g, '\\$1');
-}
-
 function formatMoney(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return '$0.00 MXN';
@@ -60,12 +56,8 @@ export default async function handler(req, res) {
             .slice(0, 50)
             .map((item) => {
               const qty = Number.parseInt(item?.quantity, 10) || 1;
-              const name = escapeTelegramMarkdown(
-                sanitizeText(item?.name, 100) || 'Producto'
-              );
-              const variant = escapeTelegramMarkdown(
-                sanitizeText(item?.variantLabel, 100)
-              );
+              const name = sanitizeText(item?.name, 100) || 'Producto';
+              const variant = sanitizeText(item?.variantLabel, 100);
               const unitPrice = Number(item?.unitPrice);
               const lineTotal = Number.isFinite(unitPrice)
                 ? formatMoney(unitPrice * qty)
@@ -82,25 +74,21 @@ export default async function handler(req, res) {
       : `${deliveryDate} a las 6:00 PM`;
 
     const messageLines = [
-      "🥖 *NUEVO PEDIDO PAGADO (50%) - MIGA'MÍA BAKEHOUSE*",
+      "🥖 NUEVO PEDIDO PAGADO (50%) - MIGA'MÍA BAKEHOUSE",
       '',
-      `*Folio:* #${escapeTelegramMarkdown(folio)}`,
-      `*Cliente:* ${escapeTelegramMarkdown(customerName)}`,
-      `*Teléfono:* ${escapeTelegramMarkdown(
-        customerPhone || 'No proporcionado'
-      )}`,
-      `*Entrega:* ${escapeTelegramMarkdown(deliverySummary)}`,
-      `*Punto:* ${escapeTelegramMarkdown(meetingPoint || 'Plaza Misión')}`,
-      `*Presentación del pan:* ${escapeTelegramMarkdown(breadPresentation)}`,
+      `Folio: #${folio}`,
+      `Cliente: ${customerName}`,
+      `Teléfono: ${customerPhone || 'No proporcionado'}`,
+      `Entrega: ${deliverySummary}`,
+      `Punto: ${meetingPoint || 'Plaza Misión'}`,
+      `Presentación del pan: ${breadPresentation}`,
       '',
-      '*Detalle del pedido:*',
+      'Detalle del pedido:',
       itemLines,
       '',
-      `*Total:* ${total}`,
-      `*Anticipo Pagado (50%):* ${depositPaid}`,
-      `*SALDO PENDIENTE AL ENTREGAR (50%):* ${balanceDue} (${escapeTelegramMarkdown(
-        balanceMethod
-      )})`,
+      `Total: ${total}`,
+      `Anticipo Pagado (50%): ${depositPaid}`,
+      `SALDO PENDIENTE AL ENTREGAR (50%): ${balanceDue} (${balanceMethod})`,
     ];
 
     const message = messageLines.join('\n');
@@ -115,7 +103,6 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           chat_id: chatId,
           text: message,
-          parse_mode: 'Markdown',
         }),
       }
     );
