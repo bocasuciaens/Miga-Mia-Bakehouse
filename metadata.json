@@ -1,0 +1,6 @@
+{
+  "name": "Miga'mía Bakehouse — Pan de Masa Madre en Ensenada",
+  "description": "Pan de masa madre de fermentación lenta y bollería artesanal sobre pedido en Ensenada, B.C. Horneado con 48 hrs de anticipación y entrega a domicilio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
