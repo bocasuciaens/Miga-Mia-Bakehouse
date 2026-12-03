@@ -634,8 +634,46 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Resumen con desglose de anticipo del 50% y botones de acción abajo */}
         {items.length > 0 && (
           <div className="border-t border-[#E4D4C3] bg-[#F2E6D8] px-5 py-3.5 sm:px-6 sm:py-4">
-            <div className="space-y-1 text-xs sm:text-sm">
-              <div className="flex justify-between text-[#4F433B]">
+            <div className="space-y-2 text-xs sm:text-sm">
+              {/* Modalidad de pago en Mercado Pago */}
+              <div>
+                <span className="block pb-1.5 font-semibold text-[#0A383E]">
+                  Modalidad de pago en Mercado Pago
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode('50')}
+                    className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition-colors ${
+                      paymentMode === '50'
+                        ? 'border-[#0A383E] bg-[#FAF6F1] font-bold text-[#0A383E] ring-1 ring-[#0A383E]/15'
+                        : 'border-[#E4D4C3] bg-white text-[#4F433B] hover:border-[#804708]'
+                    }`}
+                  >
+                    <span className="text-xs">Anticipo 50%</span>
+                    <span className="mt-0.5 text-xs font-bold tabular-nums text-[#804708]">
+                      {formatMXN(depositAmount)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode('100')}
+                    className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition-colors ${
+                      paymentMode === '100'
+                        ? 'border-[#0A383E] bg-[#FAF6F1] font-bold text-[#0A383E] ring-1 ring-[#0A383E]/15'
+                        : 'border-[#E4D4C3] bg-white text-[#4F433B] hover:border-[#804708]'
+                    }`}
+                  >
+                    <span className="text-xs">Pago completo 100%</span>
+                    <span className="mt-0.5 text-xs font-bold tabular-nums text-[#804708]">
+                      {formatMXN(total)}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex justify-between text-[#4F433B] pt-1">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatMXN(subtotal)}</span>
               </div>
@@ -645,10 +683,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[#FAF6F1] px-2.5 py-1.5 text-xs sm:text-sm">
                 <span className="font-semibold text-[#0A383E]">
-                  Anticipo requerido hoy (50% vía Mercado Pago):
+                  {paymentMode === '100'
+                    ? 'Total a pagar hoy (100% vía Mercado Pago):'
+                    : 'Anticipo requerido hoy (50% vía Mercado Pago):'}
                 </span>
                 <span className="font-bold text-[#0A383E] tabular-nums whitespace-nowrap pl-2">
-                  {formatMXN(depositAmount)}
+                  {formatMXN(paymentMode === '100' ? total : depositAmount)}
                 </span>
               </div>
             </div>
