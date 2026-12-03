@@ -1,8 +1,10 @@
-const BUSINESS_WHATSAPP_PHONE = '525631729319';
-
 function sanitizeText(value, maxLength = 200) {
   if (typeof value !== 'string') return '';
   return value.replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLength);
+}
+
+function escapeTelegramMarkdown(value) {
+  return String(value).replace(/([_*`\[])/g, '\\$1');
 }
 
 function formatMoney(value) {
@@ -17,11 +19,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ success: false, error: 'Method Not Allowed' });
   }
 
-  const apiKey = process.env.CALLMEBOT_API_KEY;
-  if (!apiKey) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+
+  if (!botToken || !chatId) {
     return res.status(500).json({
       success: false,
-      error: 'CALLMEBOT_API_KEY no está configurada en el servidor.',
+      error:
+        'TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID no están configuradas en el servidor.',
     });
   }
 
@@ -55,50 +60,74 @@ export default async function handler(req, res) {
             .slice(0, 50)
             .map((item) => {
               const qty = Number.parseInt(item?.quantity, 10) || 1;
-              const name = sanitizeText(item?.name, 100) || 'Producto';
-              const variant = sanitizeText(item?.variantLabel, 100);
+              const name = escapeTelegramMarkdown(
+                sanitizeText(item?.name, 100) || 'Producto'
+              );
+              const variant = escapeTelegramMarkdown(
+                sanitizeText(item?.variantLabel, 100)
+              );
               const unitPrice = Number(item?.unitPrice);
               const lineTotal = Number.isFinite(unitPrice)
                 ? formatMoney(unitPrice * qty)
                 : '';
               const variantPart = variant ? ` (${variant})` : '';
-              const pricePart = lineTotal ? ` - ${lineTotal}` : '';
-              return `- ${qty}x ${name}${variantPart}${pricePart}`;
+              const pricePart = lineTotal ? ` — ${lineTotal}` : '';
+              return `• ${qty}x ${name}${variantPart}${pricePart}`;
             })
             .join('\n')
-        : '- Pedido sin detalle de artículos';
+        : '• Pedido sin detalle de artículos';
+
+    const deliverySummary = deliveryDate.includes('6:00')
+      ? deliveryDate
+      : `${deliveryDate} a las 6:00 PM`;
 
     const messageLines = [
-      "✅ NUEVA COMANDA PAGADA - MIGA'MÍA BAKEHOUSE",
-      `Folio: #${folio}`,
-      `Cliente: ${customerName}`,
-      `Teléfono: ${customerPhone || 'No proporcionado'}`,
-      `Entrega: ${deliveryDate}`,
-      `Punto: ${meetingPoint}`,
-      `Presentación pan: ${breadPresentation}`,
+      "🥖 *NUEVO PEDIDO PAGADO (50%) - MIGA'MÍA BAKEHOUSE*",
       '',
-      'Pedido:',
+      `*Folio:* #${escapeTelegramMarkdown(folio)}`,
+      `*Cliente:* ${escapeTelegramMarkdown(customerName)}`,
+      `*Teléfono:* ${escapeTelegramMarkdown(
+        customerPhone || 'No proporcionado'
+      )}`,
+      `*Entrega:* ${escapeTelegramMarkdown(deliverySummary)}`,
+      `*Punto:* ${escapeTelegramMarkdown(meetingPoint || 'Plaza Misión')}`,
+      `*Presentación del pan:* ${escapeTelegramMarkdown(breadPresentation)}`,
+      '',
+      '*Detalle del pedido:*',
       itemLines,
       '',
-      `Total: ${total}`,
-      `Anticipo pagado (50%): ${depositPaid}`,
-      `SALDO PENDIENTE (50%): ${balanceDue}`,
-      `Forma de pago restante: ${balanceMethod}`,
+      `*Total:* ${total}`,
+      `*Anticipo Pagado (50%):* ${depositPaid}`,
+      `*SALDO PENDIENTE AL ENTREGAR (50%):* ${balanceDue} (${escapeTelegramMarkdown(
+        balanceMethod
+      )})`,
     ];
 
     const message = messageLines.join('\n');
-    const url = `https://api.callmebot.com/whatsapp.php?phone=${BUSINESS_WHATSAPP_PHONE}&text=${encodeURIComponent(
-      message
-    )}&apikey=${encodeURIComponent(apiKey.trim())}`;
 
-    const callmebotRes = await fetch(url, { method: 'GET' });
-    if (!callmebotRes.ok) {
-      const responseText = await callmebotRes.text().catch(() => '');
+    const telegramResponse = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: 'Markdown',
+        }),
+      }
+    );
+
+    const telegramData = await telegramResponse.json().catch(() => ({}));
+
+    if (!telegramResponse.ok || !telegramData?.ok) {
       return res.status(502).json({
         success: false,
         error:
-          responseText ||
-          'CallMeBot no pudo entregar la notificación de WhatsApp.',
+          telegramData?.description ||
+          'Telegram no pudo entregar la notificación del pedido.',
       });
     }
 
