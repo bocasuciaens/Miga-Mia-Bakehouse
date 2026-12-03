@@ -110,6 +110,11 @@ export default async function handler(req, res) {
     const telegramData = await telegramResponse.json().catch(() => ({}));
 
     if (!telegramResponse.ok || !telegramData?.ok) {
+      console.error(
+        '[Telegram Notification Error]',
+        telegramResponse.status,
+        JSON.stringify(telegramData)
+      );
       return res.status(502).json({
         success: false,
         error:
