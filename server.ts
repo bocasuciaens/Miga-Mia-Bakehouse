@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crearPreferenciaHandler from './api/crear-preferencia.js';
 import createPreferenceHandler from './api/create-preference.js';
+import notifyOrderHandler from './api/notify-order.js';
 
 dotenv.config();
 
@@ -22,6 +23,10 @@ async function startServer() {
 
   app.post('/api/crear-preferencia', async (req, res) => {
     await crearPreferenciaHandler(req, res);
+  });
+
+  app.post('/api/notify-order', async (req, res) => {
+    await notifyOrderHandler(req, res);
   });
 
   if (process.env.NODE_ENV !== 'production') {

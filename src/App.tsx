@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { BenefitsSection } from './components/BenefitsSection';
 import { CartDrawer } from './components/CartDrawer';
@@ -14,6 +14,7 @@ import {
   PENDING_ORDER_STORAGE_KEY,
 } from './config/store';
 import type { CartItem, PendingOrder, Product } from './data/products';
+import { REMAINING_PAYMENT_LABELS } from './utils/orderHelpers';
 
 function loadInitialCart(): CartItem[] {
   try {
@@ -34,9 +35,13 @@ export default function App() {
     null
   );
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [autoNotifyStatus, setAutoNotifyStatus] = useState<
+    'idle' | 'sending' | 'sent' | 'error'
+  >('idle');
   const [paymentStatusNotice, setPaymentStatusNotice] = useState<string | null>(
     null
   );
+  const hasProcessedRedirectRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -47,6 +52,8 @@ export default function App() {
   }, [cartItems]);
 
   useEffect(() => {
+    if (hasProcessedRedirectRef.current) return;
+
     const params = new URLSearchParams(window.location.search);
     const status =
       params.get('payment_status') ||
@@ -55,29 +62,100 @@ export default function App() {
       '';
 
     if (status === 'approved') {
+      hasProcessedRedirectRef.current = true;
+      let orderToNotify: PendingOrder | null = null;
+
       try {
         const rawOrder = localStorage.getItem(PENDING_ORDER_STORAGE_KEY);
         if (rawOrder) {
           const parsedOrder = JSON.parse(rawOrder) as PendingOrder;
-          setConfirmedOrder({
+          orderToNotify = {
             ...parsedOrder,
             confirmedAt: parsedOrder.confirmedAt || new Date().toISOString(),
-          });
+          };
+          setConfirmedOrder(orderToNotify);
         }
         localStorage.removeItem(PENDING_ORDER_STORAGE_KEY);
       } catch {
         // Ignore parse errors
       }
+
       setCartItems([]);
       localStorage.removeItem(CART_STORAGE_KEY);
       setShowSuccessModal(true);
       window.history.replaceState({}, '', window.location.pathname);
+
+      if (orderToNotify) {
+        const notifiedFlagKey = `notified_${orderToNotify.id}`;
+        const alreadyNotified =
+          localStorage.getItem(notifiedFlagKey) === 'true';
+
+        if (alreadyNotified) {
+          setAutoNotifyStatus('sent');
+        } else {
+          localStorage.setItem(notifiedFlagKey, 'sending');
+          setAutoNotifyStatus('sending');
+
+          const depositPaid =
+            orderToNotify.depositAmount ??
+            Math.round((orderToNotify.total / 2) * 100) / 100;
+          const balanceDue =
+            orderToNotify.remainingAmount ??
+            Math.round((orderToNotify.total - depositPaid) * 100) / 100;
+          const balanceMethod =
+            REMAINING_PAYMENT_LABELS[
+              orderToNotify.remainingPaymentMethod || 'transferencia'
+            ];
+
+          fetch('/api/notify-order', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              folio: orderToNotify.id,
+              customerName: orderToNotify.customerName,
+              customerPhone: orderToNotify.customerPhone || '',
+              deliveryDate: orderToNotify.deliveryDate,
+              meetingPoint:
+                orderToNotify.meetingPoint ||
+                orderToNotify.address ||
+                'Plaza Misión',
+              breadPresentation:
+                orderToNotify.breadPresentation ||
+                orderToNotify.notes ||
+                'Entero',
+              items: orderToNotify.items,
+              total: orderToNotify.total,
+              depositPaid,
+              balanceDue,
+              balanceMethod,
+            }),
+          })
+            .then(async (res) => {
+              const data = await res.json().catch(() => ({}));
+              if (res.ok && data?.success) {
+                localStorage.setItem(notifiedFlagKey, 'true');
+                setAutoNotifyStatus('sent');
+              } else {
+                localStorage.removeItem(notifiedFlagKey);
+                setAutoNotifyStatus('error');
+              }
+            })
+            .catch(() => {
+              localStorage.removeItem(notifiedFlagKey);
+              setAutoNotifyStatus('error');
+            });
+        }
+      }
     } else if (status === 'failure') {
+      hasProcessedRedirectRef.current = true;
       setPaymentStatusNotice(
         'El pago no fue completado en Mercado Pago. Tu carrito sigue guardado para que puedas intentarlo de nuevo.'
       );
       window.history.replaceState({}, '', window.location.pathname);
     } else if (status === 'pending') {
+      hasProcessedRedirectRef.current = true;
       setPaymentStatusNotice(
         'Tu pago está en proceso de acreditación en Mercado Pago. Cuando se apruebe te confirmaremos tu horneado.'
       );
@@ -197,6 +275,7 @@ export default function App() {
       {showSuccessModal && (
         <PaymentSuccessModal
           order={confirmedOrder}
+          autoNotifyStatus={autoNotifyStatus}
           onClose={() => setShowSuccessModal(false)}
         />
       )}

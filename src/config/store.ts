@@ -1,5 +1,5 @@
-export const WHATSAPP_NUMBER = '525631729519';
-export const WHATSAPP_DISPLAY = '56 3172 9519';
+export const WHATSAPP_NUMBER = '525631729319';
+export const WHATSAPP_DISPLAY = '56 3172 9319';
 export const COSTO_ENVIO = 0;
 export const MEETING_POINTS = [
   'Plaza Misión',

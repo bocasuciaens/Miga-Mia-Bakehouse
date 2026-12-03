@@ -5,7 +5,6 @@ import {
   FINAL_TICKET_DISCLAIMER,
   REMAINING_PAYMENT_LABELS,
   REMAINING_PAYMENT_SHORT_LABELS,
-  buildPaidOrderWhatsAppUrl,
   extractDeliveryDayOnly,
   formatConfirmationTimestamp,
   formatDeliveryDayLabel,
@@ -15,18 +14,16 @@ import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../config/store';
 
 interface PaymentSuccessModalProps {
   order: PendingOrder | null;
+  autoNotifyStatus?: 'idle' | 'sending' | 'sent' | 'error';
   onClose: () => void;
 }
 
 export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
   order,
+  autoNotifyStatus = 'sent',
   onClose,
 }) => {
-  const whatsappUrl = order
-    ? buildPaidOrderWhatsAppUrl(order)
-    : `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        `✅ *ANTICIPO 50% PAGADO (MERCADO PAGO)*\n\n🥐 *Miga'mía Bakehouse · Ensenada, B.C.* · WhatsApp: ${WHATSAPP_DISPLAY}\n\nHola, acabo de completar mi anticipo del 50% en Mercado Pago y envío mi confirmación.\n\n_${FINAL_TICKET_DISCLAIMER}_`
-      )}`;
+  const supportWhatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`;
 
   const depositAmount = order
     ? order.depositAmount ?? Math.round((order.total / 2) * 100) / 100
@@ -54,29 +51,29 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-4 print:static print:block print:overflow-visible print:p-0"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-success-title"
     >
       <div
-        className="fixed inset-0 bg-[#0A383E]/60 backdrop-blur-xs print:hidden"
+        className="fixed inset-0 bg-[#0A383E]/60 backdrop-blur-xs no-print print:hidden"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 my-auto w-full max-w-lg rounded-2xl bg-transparent">
+      <div className="relative z-10 my-auto w-full max-w-lg rounded-2xl bg-transparent print:max-w-full print:m-0">
         {/* Comanda Oficial / Ticket imprimible */}
         <div
           id="comanda-ticket"
-          className="relative overflow-hidden rounded-2xl border-2 border-dashed border-[#804708]/55 bg-[#FAF6F1] p-5 text-[#0A383E] shadow-2xl sm:p-6"
+          className="relative overflow-hidden rounded-2xl border-2 border-dashed border-[#804708]/55 bg-[#FAF6F1] p-5 text-[#0A383E] shadow-2xl sm:p-6 print:p-4"
         >
           {/* Botón cerrar en esquina (oculto al imprimir) */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ticket digital"
-            className="absolute right-3 top-3 rounded-full p-1.5 text-[#4F433B] transition-colors hover:bg-[#F2E6D8] hover:text-[#0A383E] print:hidden"
+            className="no-print absolute right-3 top-3 rounded-full p-1.5 text-[#4F433B] transition-colors hover:bg-[#F2E6D8] hover:text-[#0A383E] print:hidden"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -112,6 +109,26 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                 <span>
                   <strong className="text-[#0A383E]">Confirmado:</strong>{' '}
                   {confirmedTimestamp}
+                </span>
+              </div>
+            )}
+
+            {autoNotifyStatus === 'sending' ? (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#804708]/30 bg-[#F2E6D8] px-3 py-1 text-[11px] font-semibold text-[#804708]">
+                <span>
+                  ⏳ Enviando comanda automáticamente a Miga&apos;mía Bakehouse...
+                </span>
+              </div>
+            ) : autoNotifyStatus === 'error' ? (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900">
+                <span>
+                  Comanda generada · Contáctanos por WhatsApp si tienes dudas
+                </span>
+              </div>
+            ) : (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+                <span>
+                  ✅ Comanda enviada automáticamente a Miga&apos;mía Bakehouse
                 </span>
               </div>
             )}
@@ -245,25 +262,25 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
           )}
 
           {/* Botones de acción dentro del modal (ocultos al imprimir) */}
-          <div className="mt-5 flex flex-col gap-2.5 print:hidden">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#804708] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#6A3A06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#804708]"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Enviar Comanda Oficial por WhatsApp</span>
-            </a>
-
+          <div className="no-print mt-5 flex flex-col gap-2.5 print:hidden">
             <button
               type="button"
               onClick={handlePrintComanda}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0A383E] bg-[#F2E6D8]/70 px-5 py-2.5 text-xs font-semibold text-[#0A383E] transition-colors hover:bg-[#0A383E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A383E] sm:text-sm"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#804708] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#6A3A06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#804708]"
             >
               <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Descargar / Imprimir Comanda</span>
             </button>
+
+            <a
+              href={supportWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0A383E] bg-[#F2E6D8]/70 px-5 py-2.5 text-xs font-semibold text-[#0A383E] transition-colors hover:bg-[#0A383E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A383E] sm:text-sm"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Contactar por WhatsApp</span>
+            </a>
           </div>
         </div>
       </div>
