@@ -130,6 +130,7 @@ export default function App() {
               depositPaid,
               balanceDue,
               balanceMethod,
+              paymentMode: orderToNotify.paymentMode || '50',
             }),
           })
             .then(async (res) => {

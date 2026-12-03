@@ -134,13 +134,25 @@ export function formatConfirmationTimestamp(isoTimestamp?: string): string {
 }
 
 function buildOrderFinancialLines(order: PendingOrder): string[] {
-  const depositAmount =
-    order.depositAmount ?? Math.round((order.total / 2) * 100) / 100;
-  const remainingAmount =
-    order.remainingAmount ??
-    Math.round((order.total - depositAmount) * 100) / 100;
-  const methodLabel =
-    REMAINING_PAYMENT_LABELS[order.remainingPaymentMethod || 'transferencia'];
+  const isFullPayment = order.paymentMode === '100';
+  const depositAmount = isFullPayment
+    ? order.total
+    : order.depositAmount ?? Math.round((order.total / 2) * 100) / 100;
+  const remainingAmount = isFullPayment
+    ? 0
+    : order.remainingAmount ??
+      Math.round((order.total - depositAmount) * 100) / 100;
+  const methodLabel = isFullPayment
+    ? 'Liquidado por adelantado'
+    : REMAINING_PAYMENT_LABELS[order.remainingPaymentMethod || 'transferencia'];
+
+  if (isFullPayment) {
+    return [
+      `💰 *Total del pedido:* ${formatMXN(order.total)}`,
+      `💳 *Pagado en Mercado Pago (100%):* ${formatMXN(depositAmount)} ✅`,
+      `📦 *SALDO PENDIENTE AL ENTREGAR:* $0.00 MXN (Liquidado)`,
+    ];
+  }
 
   return [
     `💰 *Total del pedido:* ${formatMXN(order.total)}`,

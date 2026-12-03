@@ -55,6 +55,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [meetingPoint, setMeetingPoint] = useState<string>(MEETING_POINTS[0]);
   const [breadPresentation, setBreadPresentation] =
     useState<BreadPresentation>('Entero');
+  const [paymentMode, setPaymentMode] = useState<'50' | '100'>('50');
   const [remainingPaymentMethod, setRemainingPaymentMethod] =
     useState<RemainingPaymentMethod>('transferencia');
   const [formError, setFormError] = useState('');
@@ -141,6 +142,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     const year = new Date().getFullYear();
     const randomSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
 
+    const activeDeposit =
+      paymentMode === '100' ? total : depositAmount;
+    const activeRemaining = paymentMode === '100' ? 0 : remainingAmount;
+
     return {
       id: `MM-${year}-${randomSuffix}`,
       createdAt: new Date().toISOString(),
@@ -156,10 +161,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       subtotal,
       shippingCost,
       total,
-      depositAmount,
-      remainingAmount,
-      remainingPaymentMethod,
+      depositAmount: activeDeposit,
+      remainingAmount: activeRemaining,
+      remainingPaymentMethod:
+        paymentMode === '100' ? 'transferencia' : remainingPaymentMethod,
       requiresInvoice: false,
+      paymentMode,
     };
   };
 
@@ -190,6 +197,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         },
         body: JSON.stringify({
           depositAmount: pendingConfirmOrder.depositAmount,
+          paymentMode: pendingConfirmOrder.paymentMode || '50',
           customerInfo: {
             customerName: pendingConfirmOrder.customerName,
             customerPhone: pendingConfirmOrder.customerPhone,
@@ -475,103 +483,105 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </select>
                 </div>
 
-                {/* Selector del método para liquidar el 50% restante (Digital-First) */}
-                <div>
-                  <span className="block text-sm font-semibold text-[#0A383E]">
-                    ¿Cómo prefieres liquidar el 50% restante al entregar? *
-                  </span>
-                  <div className="mt-2 grid grid-cols-1 gap-2">
-                    <label
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition-colors ${
-                        remainingPaymentMethod === 'transferencia'
-                          ? 'border-[#0A383E] bg-[#FAF6F1] ring-1 ring-[#0A383E]/15'
-                          : 'border-[#E4D4C3] bg-white hover:border-[#804708]'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="remainingPaymentMethod"
-                        value="transferencia"
-                        checked={remainingPaymentMethod === 'transferencia'}
-                        onChange={() =>
-                          setRemainingPaymentMethod('transferencia')
-                        }
-                        className="h-4 w-4 shrink-0 accent-[#0A383E]"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0A383E] sm:text-sm">
-                          <Smartphone
-                            className="h-3.5 w-3.5 shrink-0 text-[#804708]"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            Transferencia digital / Mercado Pago (Recomendado)
-                          </span>
+                {/* Selector del método para liquidar el 50% restante (Visible solo si pago es 50%) */}
+                {paymentMode === '50' && (
+                  <div>
+                    <span className="block text-sm font-semibold text-[#0A383E]">
+                      ¿Cómo prefieres liquidar el 50% restante al entregar? *
+                    </span>
+                    <div className="mt-2 grid grid-cols-1 gap-2">
+                      <label
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition-colors ${
+                          remainingPaymentMethod === 'transferencia'
+                            ? 'border-[#0A383E] bg-[#FAF6F1] ring-1 ring-[#0A383E]/15'
+                            : 'border-[#E4D4C3] bg-white hover:border-[#804708]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="remainingPaymentMethod"
+                          value="transferencia"
+                          checked={remainingPaymentMethod === 'transferencia'}
+                          onChange={() =>
+                            setRemainingPaymentMethod('transferencia')
+                          }
+                          className="h-4 w-4 shrink-0 accent-[#0A383E]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0A383E] sm:text-sm">
+                            <Smartphone
+                              className="h-3.5 w-3.5 shrink-0 text-[#804708]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Transferencia digital / Mercado Pago (Recomendado)
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </label>
+                      </label>
 
-                    <label
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition-colors ${
-                        remainingPaymentMethod === 'terminal'
-                          ? 'border-[#0A383E] bg-[#FAF6F1] ring-1 ring-[#0A383E]/15'
-                          : 'border-[#E4D4C3] bg-white hover:border-[#804708]'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="remainingPaymentMethod"
-                        value="terminal"
-                        checked={remainingPaymentMethod === 'terminal'}
-                        onChange={() => setRemainingPaymentMethod('terminal')}
-                        className="h-4 w-4 shrink-0 accent-[#0A383E]"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0A383E] sm:text-sm">
-                          <CreditCard
-                            className="h-3.5 w-3.5 shrink-0 text-[#804708]"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            Terminal punto de venta (Tarjeta débito/crédito al
-                            recibir)
-                          </span>
+                      <label
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition-colors ${
+                          remainingPaymentMethod === 'terminal'
+                            ? 'border-[#0A383E] bg-[#FAF6F1] ring-1 ring-[#0A383E]/15'
+                            : 'border-[#E4D4C3] bg-white hover:border-[#804708]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="remainingPaymentMethod"
+                          value="terminal"
+                          checked={remainingPaymentMethod === 'terminal'}
+                          onChange={() => setRemainingPaymentMethod('terminal')}
+                          className="h-4 w-4 shrink-0 accent-[#0A383E]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0A383E] sm:text-sm">
+                            <CreditCard
+                              className="h-3.5 w-3.5 shrink-0 text-[#804708]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Terminal punto de venta (Tarjeta débito/crédito al
+                              recibir)
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </label>
+                      </label>
 
-                    <label
-                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 transition-colors ${
-                        remainingPaymentMethod === 'efectivo'
-                          ? 'border-[#0A383E] bg-[#FAF6F1]'
-                          : 'border-[#E4D4C3]/80 bg-white/75 hover:border-[#804708]'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="remainingPaymentMethod"
-                        value="efectivo"
-                        checked={remainingPaymentMethod === 'efectivo'}
-                        onChange={() => setRemainingPaymentMethod('efectivo')}
-                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#0A383E]"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-[#4F433B]">
-                          <Banknote
-                            className="h-3.5 w-3.5 shrink-0 text-[#804708]/80"
-                            aria-hidden="true"
-                          />
-                          <span>Efectivo (Última instancia)</span>
+                      <label
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 transition-colors ${
+                          remainingPaymentMethod === 'efectivo'
+                            ? 'border-[#0A383E] bg-[#FAF6F1]'
+                            : 'border-[#E4D4C3]/80 bg-white/75 hover:border-[#804708]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="remainingPaymentMethod"
+                          value="efectivo"
+                          checked={remainingPaymentMethod === 'efectivo'}
+                          onChange={() => setRemainingPaymentMethod('efectivo')}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#0A383E]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-[#4F433B]">
+                            <Banknote
+                              className="h-3.5 w-3.5 shrink-0 text-[#804708]/80"
+                              aria-hidden="true"
+                            />
+                            <span>Efectivo (Última instancia)</span>
+                          </div>
+                          <p className="mt-0.5 text-[11px] leading-snug text-[#6E5A4F]">
+                            Preferimos pagos digitales para facilitar tus recibos y
+                            facturación, pero aceptamos efectivo exacto si lo
+                            necesitas.
+                          </p>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-snug text-[#6E5A4F]">
-                          Preferimos pagos digitales para facilitar tus recibos y
-                          facturación, pero aceptamos efectivo exacto si lo
-                          necesitas.
-                        </p>
-                      </div>
-                    </label>
+                      </label>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Presentación del pan */}
                 <div>
@@ -711,11 +721,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="mt-3.5 rounded-xl border border-[#E4D4C3] bg-[#F2E6D8] px-3.5 py-2.5 text-xs font-medium text-[#0A383E] sm:text-sm">
               {formatDeliveryDayLabel(pendingConfirmOrder.deliveryDate)} ·{' '}
               {pendingConfirmOrder.meetingPoint} ·{' '}
-              {
-                REMAINING_PAYMENT_SHORT_LABELS[
-                  pendingConfirmOrder.remainingPaymentMethod
-                ]
-              }
+              {pendingConfirmOrder.paymentMode === '100'
+                ? 'Pago total 100% por adelantado'
+                : REMAINING_PAYMENT_SHORT_LABELS[
+                    pendingConfirmOrder.remainingPaymentMethod
+                  ]}
             </div>
 
             {/* 3 puntos clave de condiciones */}
@@ -727,14 +737,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 />
                 <span>
                   <strong className="text-[#0A383E]">
-                    Anticipo no reembolsable:
+                    {pendingConfirmOrder.paymentMode === '100'
+                      ? 'Pago 100% por adelantado:'
+                      : 'Anticipo no reembolsable:'}
                   </strong>{' '}
                   Al ser panadería artesanal horneada bajo pedido con 48 hrs de
                   anticipación,{' '}
                   <strong className="text-[#0A383E]">
-                    en caso de cancelación no se reembolsa el anticipo del 50%
+                    {pendingConfirmOrder.paymentMode === '100'
+                      ? 'en caso de cancelación no se reembolsa el pago total del 100%.'
+                      : 'en caso de cancelación no se reembolsa el anticipo del 50%.'}
                   </strong>
-                  .
                 </span>
               </li>
               <li className="flex items-start gap-2">

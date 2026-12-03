@@ -64,6 +64,7 @@ export interface PendingOrder {
   remainingAmount: number;
   remainingPaymentMethod: RemainingPaymentMethod;
   requiresInvoice: boolean;
+  paymentMode?: '50' | '100';
 }
 
 export const PACK_HOGAZA_FLAVORS = [

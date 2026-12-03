@@ -38,9 +38,11 @@ export default async function handler(req, res) {
     const breadPresentation =
       sanitizeText(body.breadPresentation, 30) || 'Entero';
     const balanceMethod = sanitizeText(body.balanceMethod, 120);
+    const paymentMode = body.paymentMode === '100' ? '100' : '50';
     const total = formatMoney(body.total);
     const depositPaid = formatMoney(body.depositPaid);
-    const balanceDue = formatMoney(body.balanceDue);
+    const balanceDue =
+      paymentMode === '100' ? '$0.00 MXN (Liquidado)' : formatMoney(body.balanceDue);
 
     if (!folio || !customerName) {
       return res.status(400).json({
@@ -73,8 +75,23 @@ export default async function handler(req, res) {
       ? deliveryDate
       : `${deliveryDate} a las 6:00 PM`;
 
+    const headerTitle =
+      paymentMode === '100'
+        ? "🥖 NUEVO PEDIDO 100% PAGADO - MIGA'MÍA BAKEHOUSE"
+        : "🥖 NUEVO PEDIDO PAGADO (50%) - MIGA'MÍA BAKEHOUSE";
+
+    const paidLabel =
+      paymentMode === '100'
+        ? `Pagado en Mercado Pago (100%): ${depositPaid} ✅`
+        : `Anticipo Pagado (50%): ${depositPaid} ✅`;
+
+    const balanceLine =
+      paymentMode === '100'
+        ? 'SALDO PENDIENTE AL ENTREGAR: $0.00 MXN (Liquidado)'
+        : `SALDO PENDIENTE AL ENTREGAR (50%): ${balanceDue} (${balanceMethod})`;
+
     const messageLines = [
-      "🥖 NUEVO PEDIDO PAGADO (50%) - MIGA'MÍA BAKEHOUSE",
+      headerTitle,
       '',
       `Folio: #${folio}`,
       `Cliente: ${customerName}`,
@@ -87,8 +104,8 @@ export default async function handler(req, res) {
       itemLines,
       '',
       `Total: ${total}`,
-      `Anticipo Pagado (50%): ${depositPaid}`,
-      `SALDO PENDIENTE AL ENTREGAR (50%): ${balanceDue} (${balanceMethod})`,
+      paidLabel,
+      balanceLine,
     ];
 
     const message = messageLines.join('\n');

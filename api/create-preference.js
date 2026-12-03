@@ -236,15 +236,18 @@ export default async function handler(req, res) {
     const shippingCost = deliveryMethod === 'delivery' ? COSTO_ENVIO : 0;
     const authoritativeTotal = subtotal + shippingCost;
     const authoritativeDeposit = Math.round((authoritativeTotal / 2) * 100) / 100;
+    const paymentMode = body.paymentMode === '100' ? '100' : '50';
+    const authoritativeAmountToPay =
+      paymentMode === '100' ? authoritativeTotal : authoritativeDeposit;
 
     if (body.depositAmount !== undefined) {
       const requestedDeposit = Number(body.depositAmount);
       if (
         !Number.isFinite(requestedDeposit) ||
-        Math.abs(requestedDeposit - authoritativeDeposit) > 0.05
+        Math.abs(requestedDeposit - authoritativeAmountToPay) > 0.05
       ) {
         return res.status(400).json({
-          error: 'El monto del anticipo no coincide con el catálogo vigente.',
+          error: 'El monto de pago no coincide con el catálogo vigente.',
         });
       }
     }
@@ -256,12 +259,15 @@ export default async function handler(req, res) {
     const preferencePayload = {
       items: [
         {
-          id: 'anticipo-50-migamia',
-          title: "Anticipo 50% - Pedido Miga'mía Bakehouse",
+          id: paymentMode === '100' ? 'pago-total-100-migamia' : 'anticipo-50-migamia',
+          title:
+            paymentMode === '100'
+              ? "Pago Total 100% - Pedido Miga'mía Bakehouse"
+              : "Anticipo 50% - Pedido Miga'mía Bakehouse",
           description: itemTitles.join(' · ').slice(0, 250),
           quantity: 1,
           currency_id: 'MXN',
-          unit_price: Number(authoritativeDeposit),
+          unit_price: Number(authoritativeAmountToPay),
         },
       ],
       payer: {
@@ -283,9 +289,11 @@ export default async function handler(req, res) {
         address,
         notes,
         remaining_payment_method: remainingPaymentMethod,
+        payment_mode: paymentMode,
         requires_invoice: requiresInvoice,
         total_amount: authoritativeTotal,
         deposit_amount: authoritativeDeposit,
+        amount_paid: authoritativeAmountToPay,
       },
     };
 
