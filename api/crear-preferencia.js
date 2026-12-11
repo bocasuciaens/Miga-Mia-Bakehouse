@@ -4,45 +4,45 @@ const CATALOG_ITEMS = {
   // Pan de Masa Madre - Tradicional
   'tradicional:individual': { title: 'Masa Madre Tradicional (Individual 200g)', unit_price: 35 },
   'tradicional:mediano': { title: 'Masa Madre Tradicional (Mediano 500g)', unit_price: 85 },
-  'tradicional:familiar': { title: 'Masa Madre Tradicional (Familiar 800g)', unit_price: 130 },
+  'tradicional:familiar': { title: 'Masa Madre Tradicional (Familiar 800g)', unit_price: 140 },
 
   // Multigrano Integral
   'multigrano-integral:individual': { title: 'Multigrano Integral (Individual 200g)', unit_price: 60 },
-  'multigrano-integral:mediano': { title: 'Multigrano Integral (Mediano 500g)', unit_price: 110 },
-  'multigrano-integral:familiar': { title: 'Multigrano Integral (Familiar 800g)', unit_price: 160 },
+  'multigrano-integral:mediano': { title: 'Multigrano Integral (Mediano 500g)', unit_price: 125 },
+  'multigrano-integral:familiar': { title: 'Multigrano Integral (Familiar 800g)', unit_price: 185 },
 
   // Ajo y Mantequilla
   'ajo-mantequilla:individual': { title: 'Ajo y Mantequilla (Individual 200g)', unit_price: 65 },
-  'ajo-mantequilla:mediano': { title: 'Ajo y Mantequilla (Mediano 500g)', unit_price: 120 },
-  'ajo-mantequilla:familiar': { title: 'Ajo y Mantequilla (Familiar 800g)', unit_price: 175 },
+  'ajo-mantequilla:mediano': { title: 'Ajo y Mantequilla (Mediano 500g)', unit_price: 125 },
+  'ajo-mantequilla:familiar': { title: 'Ajo y Mantequilla (Familiar 800g)', unit_price: 185 },
 
   // Jalapeño y Cheddar
   'jalapeno-cheddar:individual': { title: 'Jalapeño y Cheddar (Individual 200g)', unit_price: 65 },
-  'jalapeno-cheddar:mediano': { title: 'Jalapeño y Cheddar (Mediano 500g)', unit_price: 120 },
-  'jalapeno-cheddar:familiar': { title: 'Jalapeño y Cheddar (Familiar 800g)', unit_price: 175 },
+  'jalapeno-cheddar:mediano': { title: 'Jalapeño y Cheddar (Mediano 500g)', unit_price: 125 },
+  'jalapeno-cheddar:familiar': { title: 'Jalapeño y Cheddar (Familiar 800g)', unit_price: 185 },
 
   // Plátano y Arándano
   'platano-arandano:individual': { title: 'Plátano y Arándano (Individual 200g)', unit_price: 65 },
-  'platano-arandano:mediano': { title: 'Plátano y Arándano (Mediano 500g)', unit_price: 120 },
-  'platano-arandano:familiar': { title: 'Plátano y Arándano (Familiar 800g)', unit_price: 175 },
+  'platano-arandano:mediano': { title: 'Plátano y Arándano (Mediano 500g)', unit_price: 125 },
+  'platano-arandano:familiar': { title: 'Plátano y Arándano (Familiar 800g)', unit_price: 185 },
 
   // Chispas de Chocolate
   'chispas-chocolate:individual': { title: 'Chispas de Chocolate (Individual 200g)', unit_price: 55 },
-  'chispas-chocolate:mediano': { title: 'Chispas de Chocolate (Mediano 500g)', unit_price: 105 },
-  'chispas-chocolate:familiar': { title: 'Chispas de Chocolate (Familiar 800g)', unit_price: 155 },
+  'chispas-chocolate:mediano': { title: 'Chispas de Chocolate (Mediano 500g)', unit_price: 110 },
+  'chispas-chocolate:familiar': { title: 'Chispas de Chocolate (Familiar 800g)', unit_price: 165 },
 
   // Bollería Artesanal - Buns
   'buns-arandanos:individual': { title: 'Buns de Arándanos (Individual 1 pieza)', unit_price: 50 },
-  'buns-arandanos:paquete-4': { title: 'Buns de Arándanos (Paquete 4 piezas)', unit_price: 160 },
+  'buns-arandanos:paquete-4': { title: 'Buns de Arándanos (Paquete 4 piezas)', unit_price: 175 },
 
   'buns-chocolate:individual': { title: 'Buns de Chocolate (Individual 1 pieza)', unit_price: 50 },
-  'buns-chocolate:paquete-4': { title: 'Buns de Chocolate (Paquete 4 piezas)', unit_price: 160 },
+  'buns-chocolate:paquete-4': { title: 'Buns de Chocolate (Paquete 4 piezas)', unit_price: 175 },
 
   'buns-queso:individual': { title: 'Buns de Queso (Individual 1 pieza)', unit_price: 50 },
-  'buns-queso:paquete-4': { title: 'Buns de Queso (Paquete 4 piezas)', unit_price: 160 },
+  'buns-queso:paquete-4': { title: 'Buns de Queso (Paquete 4 piezas)', unit_price: 175 },
 
   'buns-canela:individual': { title: 'Buns de Canela (Individual 1 pieza)', unit_price: 50 },
-  'buns-canela:paquete-4': { title: 'Buns de Canela (Paquete 4 piezas)', unit_price: 160 },
+  'buns-canela:paquete-4': { title: 'Buns de Canela (Paquete 4 piezas)', unit_price: 175 },
 
   // Pound Cake (Pieza entera)
   'pound-cake-entero:platano-chispas': { title: 'Pound Cake Pieza entera (Plátano con Chispas)', unit_price: 230 },
@@ -50,10 +50,10 @@ const CATALOG_ITEMS = {
   'pound-cake-entero:zanahoria': { title: 'Pound Cake Pieza entera (Zanahoria)', unit_price: 230 },
 
   // Babka (Pieza entera)
-  'babka-entero:fresa': { title: 'Babka Pieza entera (Fresa)', unit_price: 200 },
-  'babka-entero:pie-de-manzana': { title: 'Babka Pieza entera (Pie de Manzana)', unit_price: 200 },
-  'babka-entero:chocolate': { title: 'Babka Pieza entera (Chocolate)', unit_price: 200 },
-  'babka-entero:pieza-entera': { title: 'Babka (Pieza entera - 1 babka)', unit_price: 200 },
+  'babka-entero:fresa': { title: 'Babka Pieza entera (Fresa)', unit_price: 220 },
+  'babka-entero:pie-de-manzana': { title: 'Babka Pieza entera (Pie de Manzana)', unit_price: 220 },
+  'babka-entero:chocolate': { title: 'Babka Pieza entera (Chocolate)', unit_price: 220 },
+  'babka-entero:pieza-entera': { title: 'Babka (Pieza entera - 1 babka)', unit_price: 220 },
 };
 
 const PACK_HOGAZA_FLAVORS = [
@@ -115,7 +115,7 @@ function resolveCatalogItem(item) {
     return {
       id: 'pack-degustacion',
       title: `Pack de Degustación (${hogaza} / Bun ${bun} / Mini ${poundCake})`,
-      unit_price: 125,
+      unit_price: 130,
     };
   }
 
@@ -136,7 +136,7 @@ function resolveCatalogItem(item) {
     return {
       id: 'caja-4-buns',
       title: `Caja de 4 Buns a tu gusto (${detail})`,
-      unit_price: 160,
+      unit_price: 175,
     };
   }
 

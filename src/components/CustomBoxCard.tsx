@@ -57,7 +57,7 @@ export const CustomBoxCard: React.FC<CustomBoxCardProps> = ({
       variantId: 'mix',
       variantLabel,
       name: 'Caja de 4 Buns a tu gusto',
-      unitPrice: 160,
+      unitPrice: 175,
       quantity: 1,
       image: CUSTOM_BOX_IMAGE,
       meta: {
@@ -128,7 +128,7 @@ export const CustomBoxCard: React.FC<CustomBoxCardProps> = ({
         {/* Precio y botón + Agregar */}
         <div className="mt-auto flex flex-col items-center gap-2 border-t border-[#E4D4C3] pt-2.5 text-center sm:flex-row sm:justify-between sm:pt-3.5">
           <span className="font-serif text-base font-bold text-[#143632] whitespace-nowrap tabular-nums sm:text-xl">
-            $160 MXN
+            $175 MXN
           </span>
 
           <button

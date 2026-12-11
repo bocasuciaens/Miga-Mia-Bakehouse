@@ -30,7 +30,7 @@ export const TastingPackCard: React.FC<TastingPackCardProps> = ({
       variantId: `${hogaza}|${bun}|${poundCake}`,
       variantLabel: `Hogaza: ${hogaza} · Bun: ${bun} · Mini Pound Cake: ${poundCake}`,
       name: 'Pack de Degustación',
-      unitPrice: 125,
+      unitPrice: 130,
       quantity: 1,
       image: TASTING_PACK_IMAGE,
       meta: {
@@ -139,7 +139,7 @@ export const TastingPackCard: React.FC<TastingPackCardProps> = ({
         {/* Precio y botón + Agregar */}
         <div className="mt-auto flex flex-col items-center gap-2 border-t border-[#E4D4C3] pt-2.5 text-center sm:flex-row sm:justify-between sm:pt-3.5">
           <span className="font-serif text-base font-bold text-[#143632] whitespace-nowrap tabular-nums sm:text-xl">
-            $125 MXN
+            $130 MXN
           </span>
 
           <button

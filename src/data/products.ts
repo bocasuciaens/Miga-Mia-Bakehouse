@@ -106,7 +106,7 @@ export const PRODUCTS: Product[] = [
     image: '/assets/aistudio/501b0db219d2f4a1cee9f263f21977a8_152e62ba.jpg',
     variants: [
       { id: 'mediano', label: 'Mediano 500g', price: 85 },
-      { id: 'familiar', label: 'Familiar 800g', price: 130 },
+      { id: 'familiar', label: 'Familiar 800g', price: 140 },
     ],
   },
   {
@@ -117,8 +117,8 @@ export const PRODUCTS: Product[] = [
     description: 'Harina integral y mezcla de semillas en cada rebanada.',
     image: '/assets/aistudio/871982d465629244401b6b504f832fc6_29ee32f4.jpg',
     variants: [
-      { id: 'mediano', label: 'Mediano 500g', price: 110 },
-      { id: 'familiar', label: 'Familiar 800g', price: 160 },
+      { id: 'mediano', label: 'Mediano 500g', price: 125 },
+      { id: 'familiar', label: 'Familiar 800g', price: 185 },
     ],
   },
   {
@@ -129,8 +129,8 @@ export const PRODUCTS: Product[] = [
     description: 'Ajo rostizado y mantequilla, perfecto para acompañar.',
     image: '/assets/aistudio/61d19ad642c4ce4eb06328b95ec323b8_c5a72ddb.jpg',
     variants: [
-      { id: 'mediano', label: 'Mediano 500g', price: 120 },
-      { id: 'familiar', label: 'Familiar 800g', price: 175 },
+      { id: 'mediano', label: 'Mediano 500g', price: 125 },
+      { id: 'familiar', label: 'Familiar 800g', price: 185 },
     ],
   },
   {
@@ -141,8 +141,8 @@ export const PRODUCTS: Product[] = [
     description: 'Picosito suave con queso cheddar fundido en la miga.',
     image: '/assets/aistudio/c3e725ceebc974f9141cb2d0f274317d_d32017d2.jpg',
     variants: [
-      { id: 'mediano', label: 'Mediano 500g', price: 120 },
-      { id: 'familiar', label: 'Familiar 800g', price: 175 },
+      { id: 'mediano', label: 'Mediano 500g', price: 125 },
+      { id: 'familiar', label: 'Familiar 800g', price: 185 },
     ],
   },
   {
@@ -153,8 +153,8 @@ export const PRODUCTS: Product[] = [
     description: 'Dulzor natural de plátano con arándanos.',
     image: '/assets/aistudio/b7549d69e327d07c35e09a90c99758a0_7acfd32f.jpg',
     variants: [
-      { id: 'mediano', label: 'Mediano 500g', price: 120 },
-      { id: 'familiar', label: 'Familiar 800g', price: 175 },
+      { id: 'mediano', label: 'Mediano 500g', price: 125 },
+      { id: 'familiar', label: 'Familiar 800g', price: 185 },
     ],
   },
   {
@@ -165,8 +165,8 @@ export const PRODUCTS: Product[] = [
     description: 'Masa de chocolate con chispas en cada bocado.',
     image: '/assets/aistudio/834791ede6b5318718e229f7425446f6_8050eb77.jpg',
     variants: [
-      { id: 'mediano', label: 'Mediano 500g', price: 105 },
-      { id: 'familiar', label: 'Familiar 800g', price: 155 },
+      { id: 'mediano', label: 'Mediano 500g', price: 110 },
+      { id: 'familiar', label: 'Familiar 800g', price: 165 },
     ],
   },
 
@@ -256,7 +256,7 @@ export const PRODUCTS: Product[] = [
       {
         id: 'chocolate',
         label: 'Chocolate',
-        price: 200,
+        price: 220,
         image: '/assets/aistudio/fac9574831bc771a8b7a9eaa1c827cb7_eb1c6e3e.jpg',
         description:
           'Pan trenzado de masa enriquecida con capas de chocolate amargo artesanal.',
@@ -264,7 +264,7 @@ export const PRODUCTS: Product[] = [
       {
         id: 'fresa',
         label: 'Fresa',
-        price: 200,
+        price: 220,
         image: '/assets/aistudio/image_e61ca95e_63671d43.jpg',
         description:
           'Pan trenzado de masa enriquecida con relleno artesanal de fresa.',
@@ -272,7 +272,7 @@ export const PRODUCTS: Product[] = [
       {
         id: 'pie-de-manzana',
         label: 'Pie de Manzana',
-        price: 200,
+        price: 220,
         image: '/assets/aistudio/image_8cf81beb_c183f812.jpg',
         description:
           'Pan trenzado con manzana caramelizada, canela especiada y crumble crujiente.',
