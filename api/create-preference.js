@@ -72,6 +72,14 @@ const PACK_HOGAZA_FLAVORS = [
   'Chispas de Chocolate',
 ];
 
+const MINI_HOGAZA_FLAVORS = [
+  'Tradicional',
+  'Chispas de Chocolate',
+  'Plátano y Arándanos',
+  'Cheddar y Jalapeño',
+  'Ajo y Mantequilla',
+];
+
 const BUN_FLAVORS = ['Arándanos', 'Chocolate', 'Queso', 'Canela'];
 
 const MINI_POUND_CAKE_FLAVORS = [
@@ -139,6 +147,23 @@ function resolveCatalogItem(item) {
       id: 'caja-4-buns',
       title: `Caja de 4 Buns a tu gusto (${detail})`,
       unit_price: 160,
+    };
+  }
+
+  if (productId === 'paquete-3-mini-hogazas') {
+    const meta = item?.meta || {};
+    const rawFlavors = Array.isArray(meta.flavors) ? meta.flavors : [];
+    const safeFlavors = rawFlavors
+      .filter((f) => MINI_HOGAZA_FLAVORS.includes(f))
+      .slice(0, 3);
+
+    const detail =
+      safeFlavors.length === 3 ? safeFlavors.join(', ') : 'Selección mixta';
+
+    return {
+      id: 'paquete-3-mini-hogazas',
+      title: `Paquete de 3 Mini Hogazas 200g (${detail})`,
+      unit_price: 170,
     };
   }
 

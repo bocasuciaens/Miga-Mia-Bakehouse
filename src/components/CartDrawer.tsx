@@ -97,10 +97,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!isOpen) return null;
 
+  const MIN_ORDER_SUBTOTAL = 130;
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
+  const isBelowMinOrder = subtotal < MIN_ORDER_SUBTOTAL;
+  const missingForMinOrder = Math.max(0, MIN_ORDER_SUBTOTAL - subtotal);
   const shippingCost = 0;
   const total = subtotal;
   const depositAmount = Math.round((total / 2) * 100) / 100;
@@ -111,6 +114,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     if (items.length === 0) {
       setFormError('Agrega al menos un producto antes de continuar.');
+      return null;
+    }
+
+    if (subtotal < MIN_ORDER_SUBTOTAL) {
+      setFormError(
+        `El pedido mínimo para entrega es de $130.00 MXN. Te faltan $${missingForMinOrder.toFixed(2)} MXN (¡agrega unos buns, nuestro Paquete de 3 Mini Hogazas o el Paquete Degustación!).`
+      );
       return null;
     }
 
@@ -669,6 +679,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <span className="mt-0.5 text-xs font-bold tabular-nums text-[#804708]">
                       {formatMXN(total)}
                     </span>
+                    <span className="mt-0.5 text-[10px] font-medium text-[#0A383E]/80">
+                      Entrega express
+                    </span>
                   </button>
                 </div>
               </div>
@@ -694,10 +707,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <div className="mt-3">
+              {isBelowMinOrder && (
+                <div
+                  role="status"
+                  className="mb-2.5 flex items-start gap-2 rounded-xl border border-[#804708]/35 bg-[#FAF6F1] px-3 py-2.5 text-xs leading-relaxed text-[#0A383E]"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#804708]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    El pedido mínimo para entrega es de{' '}
+                    <strong className="tabular-nums">$130.00 MXN</strong>. Te
+                    faltan{' '}
+                    <strong className="tabular-nums">
+                      ${missingForMinOrder.toFixed(2)} MXN
+                    </strong>{' '}
+                    (¡agrega unos buns, nuestro Paquete de 3 Mini Hogazas o el
+                    Paquete Degustación!).
+                  </span>
+                </div>
+              )}
               <button
                 type="submit"
                 form="checkout-form"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isBelowMinOrder}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#804708] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#6A3A06] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#804708]"
               >
                 {isSubmitting ? (
@@ -777,17 +811,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 />
                 <span>
                   <strong className="text-[#0A383E]">
-                    {pendingConfirmOrder.paymentMode === '100'
-                      ? 'Pago 100% por adelantado:'
-                      : 'Anticipo no reembolsable:'}
+                    Horneado exclusivo para ti:
                   </strong>{' '}
-                  Al ser panadería artesanal horneada bajo pedido con 48 hrs de
-                  anticipación,{' '}
-                  <strong className="text-[#0A383E]">
-                    {pendingConfirmOrder.paymentMode === '100'
-                      ? 'en caso de cancelación no se reembolsa el pago total del 100%.'
-                      : 'en caso de cancelación no se reembolsa el anticipo del 50%.'}
-                  </strong>
+                  Tu pan entra a fermentación 48 hrs antes solo para tu pedido;
+                  por eso el anticipo del 50% no es reembolsable en
+                  cancelaciones.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -796,18 +824,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   aria-hidden="true"
                 />
                 <span>
-                  <strong className="text-[#0A383E]">
-                    Cambios posteriores al ticket:
-                  </strong>{' '}
-                  Una vez generado tu ticket de pedido, no se aceptan
-                  modificaciones en productos, punto de entrega ni forma de
-                  liquidación (acudimos únicamente con la disposición elegida).
-                  Cualquier cambio fuera de tiempo estará sujeto a
-                  disponibilidad y tendrá un{' '}
-                  <strong className="text-[#0A383E]">
-                    costo adicional fijo de $40 MXN
-                  </strong>
-                  .
+                  <strong className="text-[#0A383E]">Logística de ruta:</strong>{' '}
+                  Para asegurar que tu pan llegue fresco y puntual, una vez
+                  confirmado tu ticket no realizamos modificaciones de
+                  productos, punto de entrega ni forma de liquidación. Cualquier
+                  cambio extraordinario está sujeto a disponibilidad y tiene un
+                  cargo adicional fijo de $40 MXN.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -816,10 +838,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   aria-hidden="true"
                 />
                 <span>
-                  <strong className="text-[#0A383E]">Puntualidad:</strong> La
-                  entrega es puntual a las{' '}
-                  <strong className="text-[#0A383E]">6:00 PM</strong> en el
-                  punto seleccionado.
+                  <strong className="text-[#0A383E]">Entrega puntual:</strong>{' '}
+                  Te esperamos puntualmente a las 6:00 PM en el punto
+                  seleccionado.
                 </span>
               </li>
             </ul>

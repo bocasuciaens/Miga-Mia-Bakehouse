@@ -1,6 +1,7 @@
 import React from 'react';
 import { PRODUCTS, type CartItem, type Product } from '../data/products';
 import { CustomBoxCard } from './CustomBoxCard';
+import { MiniLoavesPackCard } from './MiniLoavesPackCard';
 import { ProductCard } from './ProductCard';
 import { TastingPackCard } from './TastingPackCard';
 
@@ -97,7 +98,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   PAN DE MASA MADRE
                 </h3>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#8C5220]">
-                  6 ESPECIALIDADES · 3 TAMAÑOS
+                  6 ESPECIALIDADES · 2 TAMAÑOS
                 </span>
               </div>
 
@@ -109,6 +110,10 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                     onAddToCart={onAddToCart}
                   />
                 ))}
+              </div>
+
+              <div className="mt-4 sm:mt-6">
+                <MiniLoavesPackCard onAddCustomItem={onAddCustomItem} />
               </div>
             </div>
           )}

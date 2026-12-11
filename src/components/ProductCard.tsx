@@ -87,7 +87,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Selector de tamaño o sabor */}
           {showVariantButtons && product.category === 'masa-madre' && (
             <div
-              className="flex flex-wrap justify-center gap-1 sm:grid sm:w-full sm:grid-cols-3 sm:gap-2"
+              className="flex flex-wrap justify-center gap-1 sm:grid sm:w-full sm:grid-cols-2 sm:gap-2"
               role="radiogroup"
               aria-label={`Tamaños de ${product.name}`}
             >
